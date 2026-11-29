@@ -1,0 +1,22 @@
+name: mickey_daily
+on:
+  schedule:
+    - cron: '10 */6 * * *'
+  workflow_dispatch:
+concurrency:
+  group: mickey
+  cancel-in-progress: false
+jobs:
+  quotidien:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet requests
+      - run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in mickey.enc -out mickey_token.txt -pass env:VAULT_KEY
+        env:
+          VAULT_KEY: ${{ secrets.VAULT_KEY }}
+      - run: python gh/mickey_daily.py
