@@ -1,0 +1,19 @@
+name: recolte
+on:
+  schedule:
+    - cron: '5 0 * * *'
+  workflow_dispatch:
+jobs:
+  recolte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet aiohttp
+      - run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in tokens.enc -out tokens.txt -pass env:VAULT_KEY
+        env:
+          VAULT_KEY: ${{ secrets.VAULT_KEY }}
+      - run: python gh/recolte.py
