@@ -3,6 +3,7 @@ import requests
 BASE = "https://vanstech.space"
 CIBLE = 100
 DUREE = int(sys.argv[1]) * 60 if len(sys.argv) > 1 else 330 * 60
+MISE = int(sys.argv[2]) if len(sys.argv) > 2 else 10000
 JETON = open("mickey_token.txt").read().strip()
 H = {"Authorization": "Bearer " + JETON, "Content-Type": "application/json"}
 S = requests.Session()
@@ -35,7 +36,7 @@ def debloquer():
 
 def partie():
     try:
-        r = S.post(BASE + "/games/mines/start", json={"betAmount": 10, "minesCount": 3}, timeout=25)
+        r = S.post(BASE + "/games/mines/start", json={"betAmount": MISE, "minesCount": 3}, timeout=25)
         if r.status_code != 201:
             debloquer()
             return 0
