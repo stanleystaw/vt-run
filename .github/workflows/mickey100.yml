@@ -1,0 +1,22 @@
+name: mickey100
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+concurrency:
+  group: mickey
+  cancel-in-progress: false
+jobs:
+  monter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet requests
+      - run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in mickey.enc -out mickey_token.txt -pass env:VAULT_KEY
+        env:
+          VAULT_KEY: ${{ secrets.VAULT_KEY }}
+      - run: python gh/boost_mickey.py 340
