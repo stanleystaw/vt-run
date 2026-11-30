@@ -1,19 +1,30 @@
 name: mass_register
 on:
+  schedule:
+    - cron: '0 */6 * * *'
   workflow_dispatch:
     inputs:
       nombre:
         description: nombre de comptes
         required: false
         default: '20000'
+concurrency:
+  group: register
+  cancel-in-progress: false
 jobs:
   creer:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install --quiet requests
-      - run: python gh/register_mass.py ${{ inputs.nombre }}
+      - run: python gh/register_verified.py ${{ inputs.nombre || '20000' }} 340
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comptes-crees
+          path: comptes_crees.txt
+          if-no-files-found: ignore
